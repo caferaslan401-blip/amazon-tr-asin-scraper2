@@ -1,1 +1,39 @@
-
+{
+  "title": "Amazon.com.tr ASIN Scraper",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "asins": {
+      "title": "ASIN listesi",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "ASIN veya Amazon ürün URL'si",
+      "editor": "stringList"
+    },
+    "proxyConfiguration": {
+      "title": "Proxy yapılandırması",
+      "type": "object",
+      "editor": "proxy",
+      "default": {
+        "useApifyProxy": true,
+        "apifyProxyGroups": ["RESIDENTIAL"]
+      }
+    },
+    "maxConcurrency": {
+      "title": "Eşzamanlılık",
+      "type": "integer",
+      "default": 2,
+      "minimum": 1,
+      "maximum": 5
+    },
+    "delayBetweenRequests": {
+      "title": "Bekleme süresi (ms)",
+      "type": "integer",
+      "default": 2000,
+      "minimum": 0
+    }
+  },
+  "required": ["asins"]
+}
