@@ -1,7 +1,7 @@
 // Amazon.com.tr ASIN Scraper
 import { Actor, log } from 'apify';
 import { CheerioCrawler, sleep } from 'crawlee';
-import * =>, * as XLSX from 'xlsx';
+import * as XLSX from 'xlsx';
 import { create } from 'xmlbuilder2';
 
 const BASE_URL = 'https://www.amazon.com.tr/dp/';
