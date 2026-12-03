@@ -1,6 +1,6 @@
 // Amazon.com.tr ASIN Scraper
 // Çıktı alanları: asin, title, description, categories, thumbnailImage,
-//                 highResolutionImages, brand, inStockText, price
+//                 highResolutionImages, brand, inStockText, isInStock, price
 // Çıktı dosyaları: Dataset + products.xlsx + products.xml (Key-Value Store)
 
 import { Actor, log } from 'apify';
@@ -148,6 +148,29 @@ function extractPrice($) {
     return null;
 }
 
+function extractAvailability($) {
+    const selectors = [
+        '#availabilityInsideBuybox_feature_div #availability .a-color-success',
+        '#availabilityInsideBuybox_feature_div #availability .a-color-state',
+        '#availabilityInsideBuybox_feature_div #availability span.a-size-medium',
+        '#availability_feature_div #availability .a-color-success',
+        '#availability_feature_div #availability .a-color-state',
+        '#availability_feature_div #availability span.a-size-medium',
+        '#availability .a-color-success',
+        '#availability .a-color-state',
+        '#availability span.a-size-medium',
+    ];
+
+    for (const selector of selectors) {
+        const value = clean($(selector).first().text());
+        if (value && value.length < 300 && !/P\.when|A\.state|window\.|function\s*/i.test(value)) {
+            return value;
+        }
+    }
+
+    return null;
+}
+
 const crawler = new CheerioCrawler({
     proxyConfiguration,
     maxConcurrency,
@@ -195,10 +218,8 @@ const crawler = new CheerioCrawler({
             || null;
         const categories = $('#wayfinding-breadcrumbs_feature_div ul li a')
             .map((_, element) => clean($(element).text())).get().filter(Boolean);
-        const inStockText = clean($('#availability span').first().text())
-            || clean($('#availability').text())
-            || clean($('#outOfStock').text())
-            || null;
+        const inStockText = extractAvailability($);
+        const isInStock = Boolean(inStockText && !/stokta yok|bulunmuyor|temin edilemiyor|out of stock|unavailable|currently unavailable/i.test(inStockText));
 
         const item = {
             asin,
@@ -209,6 +230,7 @@ const crawler = new CheerioCrawler({
             highResolutionImages,
             brand: extractBrand($),
             inStockText,
+            isInStock,
             price: extractPrice($),
         };
 
@@ -242,13 +264,14 @@ const excelRows = items.map((item) => ({
     highResolutionImages: (item.highResolutionImages || []).join('\n'),
     brand: item.brand,
     inStockText: item.inStockText,
+    isInStock: item.isInStock,
     price: item.price?.value ?? null,
     currency: item.price?.currency ?? null,
 }));
 const worksheet = XLSX.utils.json_to_sheet(excelRows);
 worksheet['!cols'] = [
     { wch: 12 }, { wch: 60 }, { wch: 80 }, { wch: 40 }, { wch: 50 },
-    { wch: 60 }, { wch: 20 }, { wch: 25 }, { wch: 12 }, { wch: 8 },
+    { wch: 60 }, { wch: 20 }, { wch: 30 }, { wch: 12 }, { wch: 12 }, { wch: 8 },
 ];
 const workbook = XLSX.utils.book_new();
 XLSX.utils.book_append_sheet(workbook, worksheet, 'Urunler');
@@ -271,6 +294,7 @@ for (const item of items) {
     (item.highResolutionImages || []).forEach((url) => imagesElement.ele('image').txt(url));
     product.ele('brand').txt(item.brand || '');
     product.ele('inStockText').txt(item.inStockText || '');
+    product.ele('isInStock').txt(item.isInStock ? 'true' : 'false');
     const priceElement = product.ele('price');
     if (item.price) {
         priceElement.att('currency', item.price.currency || 'TRY');
