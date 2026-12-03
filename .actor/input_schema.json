@@ -6,14 +6,16 @@
     "asins": {
       "title": "ASIN listesi",
       "type": "array",
+      "description": "ASIN değerleri veya Amazon ürün URL'leri",
+      "editor": "stringList",
       "items": {
         "type": "string"
-      },
-      "editor": "stringList"
+      }
     },
     "proxyConfiguration": {
-      "title": "Proxy yapılandırması",
+      "title": "Apify proxy yapılandırması",
       "type": "object",
+      "description": "Apify proxy ayarları",
       "editor": "proxy",
       "default": {
         "useApifyProxy": true,
@@ -23,23 +25,18 @@
     "maxConcurrency": {
       "title": "Eşzamanlılık",
       "type": "integer",
+      "description": "Aynı anda işlenecek istek sayısı",
       "default": 2,
       "minimum": 1,
       "maximum": 5
     },
     "delayBetweenRequests": {
-      "title": "İstekler arası bekleme",
+      "title": "İstekler arası bekleme (ms)",
       "type": "integer",
-      "default": 3000,
+      "description": "Her istekten önce beklenecek süre",
+      "default": 2000,
       "minimum": 0
     }
   },
-  "asins": {
-  "title": "ASIN listesi",
-  "type": "array",
-  "items": {
-    "type": "string"
-  },
-  "description": "ASIN değerleri veya Amazon ürün URL'leri",
-  "editor": "stringList"
+  "required": ["asins"]
 }
