@@ -1,1 +1,14 @@
-
+{
+  "name": "amazon-tr-asin-scraper",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node main.js"
+  },
+  "dependencies": {
+    "apify": "^3.4.0",
+    "crawlee": "^3.10.0",
+    "xlsx": "^0.18.5",
+    "xmlbuilder2": "^3.1.1"
+  }
+}
