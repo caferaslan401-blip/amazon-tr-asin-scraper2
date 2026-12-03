@@ -34,5 +34,12 @@
       "minimum": 0
     }
   },
-  "required": ["asins"]
+  "asins": {
+  "title": "ASIN listesi",
+  "type": "array",
+  "items": {
+    "type": "string"
+  },
+  "description": "ASIN değerleri veya Amazon ürün URL'leri",
+  "editor": "stringList"
 }
